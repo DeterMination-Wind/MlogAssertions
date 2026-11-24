@@ -393,6 +393,12 @@ public class LogDialog extends BaseDialog {
                     dialog.hide();
                 }).marginLeft(12f).row();
 
+                t.button(Core.bundle.get("mlogdevtools.log.clearconnected"), Icon.cancel, style, () -> {
+                    LogMessages.clearConnected(build);
+                    reload(true);
+                    dialog.hide();
+                }).marginLeft(12f).row();
+
                 t.button("@copy.clipboard", Icon.copy, style, () -> {
                     Core.app.setClipboardText(createText());
                     dialog.hide();

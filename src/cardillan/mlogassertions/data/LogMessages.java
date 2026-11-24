@@ -26,6 +26,16 @@ public class LogMessages {
         AuxiliaryStore.remove(build, AuxiliaryStore.loggingData);
     }
 
+    public static void clearConnected(LogicBuild build) {
+        AuxiliaryStore.remove(build, AuxiliaryStore.loggingData);
+        VariableValues content = SnapshotManager.liveView(build);
+        content.eachObject(o -> {
+            if (o instanceof LogicBuild b) {
+                AuxiliaryStore.remove(b, AuxiliaryStore.loggingData);
+            }
+        });
+    }
+
     public static void addMessage(LogicBuild build, Log.LogLevel level, @Nullable String category, String message) {
         if (maxMessages > 0 && level.ordinal() >= maxLevel) {
             AuxiliaryStore.store(build, AuxiliaryStore.loggingData,
