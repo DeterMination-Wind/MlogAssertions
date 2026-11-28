@@ -42,6 +42,10 @@ public class Instrumentation implements AuxiliaryData {
     public Snapshot master;
     public int snapshotSteps = 0;
 
+    // instruction formatting
+    private StringBuilder sbr = new StringBuilder();
+    private LAssembler asm = new LAssembler();
+
     public Instrumentation(Senseable object) {
         this.executor = ((LogicBuild)object).executor;
         this.size = executor.instructions.length;
@@ -66,6 +70,9 @@ public class Instrumentation implements AuxiliaryData {
             branching[i] = instruction instanceof LExecutor.JumpI ? 0 : -1;
             instructions[i] = instrument(instruction);
         }
+
+        sbr = null;
+        asm = null;
     }
 
     @Override
@@ -170,11 +177,78 @@ public class Instrumentation implements AuxiliaryData {
                 : noYields ? new BasicInstrumentedInstruction(instruction) : new YieldingInstrumentedInstruction(instruction);
     }
 
-    private static final StringBuilder sbr = new StringBuilder();
-    private static String printInstruction(LStatement statement) {
+    private String printInstruction(LStatement statement) {
         sbr.setLength(0);
         statement.write(sbr);
         return sbr.toString();
+    }
+
+    private String printInstructionHighlight(LStatement statement) {
+        sbr.setLength(0);
+        sbr.append("[#61AFEF]");
+        statement.write(sbr);
+
+        int pos = 0;
+        while ((pos = sbr.indexOf("\t", pos)) >= 0) {
+            sbr.setCharAt(pos, ' ');
+            pos++;
+        }
+
+        pos = 1;
+        while ((pos = sbr.indexOf("[", pos)) >= 0) {
+            sbr.insert(pos, '[');
+            pos += 2;
+        }
+
+        pos = sbr.indexOf(" ");
+        while (pos > 0) {
+            while (pos < sbr.length() && sbr.charAt(pos) == ' ') pos++;
+            if (pos >= sbr.length()) break;
+
+            if (sbr.charAt(pos) == '"') {
+                sbr.insert(pos, "[#E5C07B]");
+                pos = string(pos + 9);
+            } else {
+                String token = token(pos);
+                if (token == null || token.isEmpty()) break;
+                LVar var = asm.var(token);
+                if (var.constant) {
+                    sbr.insert(pos, token.charAt(0) == '@' ? "[#1FAB89]" : var.isobj ? "[#7F848E]" : "[#D19A66]");
+                } else {
+                    // variable
+                    sbr.insert(pos, "[#00C897]");
+                }
+                pos += token.length() + 9;
+            }
+        }
+
+        return sbr.toString();
+    }
+
+    private String token(int pos) {
+        int from = pos;
+        while (pos < sbr.length() && sbr.charAt(pos) != ' ') pos++;
+        return sbr.substring(from, pos);
+    }
+
+    private int string(int pos) {
+        int from = pos;
+        while(++pos < sbr.length()) {
+            char c = sbr.charAt(pos);
+            if (c != '\\' || pos + 1 >= sbr.length() || sbr.charAt(pos + 1) != 'n' && sbr.charAt(pos + 1) != '"' && sbr.charAt(pos + 1) != '\\') {
+                if (c == '\\' && pos + 1 < sbr.length() && sbr.charAt(pos + 1) == 'u') {
+                    if (pos + 5 >= sbr.length()) return sbr.length();
+                    pos += 5;
+                } else {
+                    if (c == '\n') return sbr.length();
+                    if (c == '"') break;
+                }
+            } else {
+                ++pos;
+            }
+        }
+
+        return pos;
     }
 
     public interface InstrumentedInstruction extends LExecutor.LInstruction {

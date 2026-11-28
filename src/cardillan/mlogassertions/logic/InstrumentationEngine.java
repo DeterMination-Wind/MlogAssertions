@@ -161,7 +161,7 @@ public class InstrumentationEngine {
 
         String[] names = new String[fields.length];
         for (int i = 0; i < fields.length; i++) names[i] = fields[i].getName();
-        MlogDevTools.info(clazz.getSimpleName() + Arrays.toString(names));
+        MlogDevTools.debug(clazz.getSimpleName() + Arrays.toString(names));
 
         return fields;
     }

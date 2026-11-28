@@ -65,4 +65,8 @@ public class MlogDevTools extends Mod {
     public static void info(@NonNls String message, Object... arguments) {
         Log.info(MLOG_DEV_TOOLS + message, arguments);
     }
+
+    public static void debug(@NonNls String message, Object... arguments) {
+        Log.debug(MLOG_DEV_TOOLS + message, arguments);
+    }
 }
