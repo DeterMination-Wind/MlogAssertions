@@ -30,85 +30,72 @@ import static mindustry.logic.LStatements.*;
 
 public class InstrumentationEngine {
     static boolean initialized = false;
-    static Constructor<LParser> parserConstructor;
-    static Method parseMethod;
     static final ObjectMap<Class<?>, Field[]> varFields = new ObjectMap<>();
     static final ObjectMap<Class<?>, LCategory> categories = new ObjectMap<>();
     static final ObjectSet<Class<?>> noYielding = new ObjectSet<>();
 
     public static void init() {
-        try {
-            parserConstructor = LParser.class.getDeclaredConstructor(String.class, boolean.class);
-            parserConstructor.setAccessible(true);
-            parserConstructor.newInstance("", false);       // try it out
+        // Preload all known classes
+        registerInstruction(ApplyEffectI.class, new ApplyStatusStatement());
+        registerInstruction(ClientDataI.class, new ClientDataStatement());
+        registerInstruction(ControlI.class, new ControlStatement());
+        registerInstruction(CutsceneI.class, new CutsceneStatement());
+        registerInstruction(DrawFlushI.class, new DrawFlushStatement());
+        registerInstruction(DrawI.class, new DrawStatement());
+        registerInstruction(EffectI.class, new EffectStatement());
+        registerInstruction(EndI.class, new EndStatement());
+        registerInstruction(ExplosionI.class, new ExplosionStatement());
+        registerInstruction(FetchI.class, new FetchStatement());
+        registerInstruction(FlushMessageI.class, new FlushMessageStatement(), true);
+        registerInstruction(FormatI.class, new FormatStatement());
+        registerInstruction(GetBlockI.class, new GetBlockStatement());
+        registerInstruction(GetFlagI.class, new GetFlagStatement());
+        registerInstruction(GetLinkI.class, new GetLinkStatement());
+        registerInstruction(JumpI.class, new JumpStatement());
+        registerInstruction(LocalePrintI.class, new LocalePrintStatement());
+        registerInstruction(LookupI.class, new LookupStatement());
+        registerInstruction(MakeMarkerI.class, new MakeMarkerStatement());
+        registerInstruction(NoopI.class, new InvalidStatement());
+        registerInstruction(OpI.class, new OperationStatement());
+        registerInstruction(PackColorI.class, new PackColorStatement());
+        registerInstruction(PlayMusicI.class, new PlayMusicStatement());
+        registerInstruction(PlaySoundI.class, new PlaySoundStatement());
+        registerInstruction(PrintCharI.class, new PrintCharStatement());
+        registerInstruction(PrintFlushI.class, new PrintFlushStatement());
+        registerInstruction(PrintI.class, new PrintStatement());
+        registerInstruction(QueryI.class, new QueryStatement());
+        registerInstruction(RadarI.class, new RadarStatement());
+        registerInstruction(ReadI.class, new ReadStatement());
+        registerInstruction(SelectI.class, new SelectStatement());
+        registerInstruction(SenseI.class, new SensorStatement());
+        registerInstruction(SenseWeatherI.class, new WeatherSenseStatement());
+        registerInstruction(SetBlockI.class, new SetBlockStatement());
+        registerInstruction(SetFlagI.class, new SetFlagStatement());
+        registerInstruction(SetI.class, new SetStatement());
+        registerInstruction(SetMarkerI.class, new SetMarkerStatement());
+        registerInstruction(SetPropI.class, new SetPropStatement());
+        registerInstruction(SetRateI.class, new SetRateStatement());
+        registerInstruction(SetRuleI.class, new SetRuleStatement());
+        registerInstruction(SetWeatherI.class, new WeatherSetStatement());
+        registerInstruction(SpawnBulletI.class, new SpawnBulletStatement());
+        registerInstruction(SpawnUnitI.class, new SpawnUnitStatement());
+        registerInstruction(SpawnWaveI.class, new SpawnWaveStatement());
+        registerInstruction(StopI.class, new StopStatement(), true);
+        registerInstruction(SyncI.class, new SyncStatement());
+        registerInstruction(UnitBindI.class, new UnitBindStatement());
+        registerInstruction(UnitControlI.class, new UnitControlStatement());
+        registerInstruction(UnitLocateI.class, new UnitLocateStatement());
+        registerInstruction(UnpackColorI.class, new UnpackColorStatement());
+        registerInstruction(WaitI.class, new WaitStatement(), true);
+        registerInstruction(WriteI.class, new WriteStatement());
 
-            parseMethod = LParser.class.getDeclaredMethod("parse");
-            parseMethod.setAccessible(true);
+        Events.on(EventType.BlockBuildEndEvent.class, e -> {
+            if (CustomGameRules.autoProfile && e.tile.build instanceof LogicBuild build) {
+                startProfiling(build);
+            }
+        });
 
-            // Preload all known classes
-            registerInstruction(ApplyEffectI.class, new ApplyStatusStatement());
-            registerInstruction(ClientDataI.class, new ClientDataStatement());
-            registerInstruction(ControlI.class, new ControlStatement());
-            registerInstruction(CutsceneI.class, new CutsceneStatement());
-            registerInstruction(DrawFlushI.class, new DrawFlushStatement());
-            registerInstruction(DrawI.class, new DrawStatement());
-            registerInstruction(EffectI.class, new EffectStatement());
-            registerInstruction(EndI.class, new EndStatement());
-            registerInstruction(ExplosionI.class, new ExplosionStatement());
-            registerInstruction(FetchI.class, new FetchStatement());
-            registerInstruction(FlushMessageI.class, new FlushMessageStatement(), true);
-            registerInstruction(FormatI.class, new FormatStatement());
-            registerInstruction(GetBlockI.class, new GetBlockStatement());
-            registerInstruction(GetFlagI.class, new GetFlagStatement());
-            registerInstruction(GetLinkI.class, new GetLinkStatement());
-            registerInstruction(JumpI.class, new JumpStatement());
-            registerInstruction(LocalePrintI.class, new LocalePrintStatement());
-            registerInstruction(LookupI.class, new LookupStatement());
-            registerInstruction(MakeMarkerI.class, new MakeMarkerStatement());
-            registerInstruction(NoopI.class, new InvalidStatement());
-            registerInstruction(OpI.class, new OperationStatement());
-            registerInstruction(PackColorI.class, new PackColorStatement());
-            registerInstruction(PlayMusicI.class, new PlayMusicStatement());
-            registerInstruction(PlaySoundI.class, new PlaySoundStatement());
-            registerInstruction(PrintCharI.class, new PrintCharStatement());
-            registerInstruction(PrintFlushI.class, new PrintFlushStatement());
-            registerInstruction(PrintI.class, new PrintStatement());
-            registerInstruction(QueryI.class, new QueryStatement());
-            registerInstruction(RadarI.class, new RadarStatement());
-            registerInstruction(ReadI.class, new ReadStatement());
-            registerInstruction(SelectI.class, new SelectStatement());
-            registerInstruction(SenseI.class, new SensorStatement());
-            registerInstruction(SenseWeatherI.class, new WeatherSenseStatement());
-            registerInstruction(SetBlockI.class, new SetBlockStatement());
-            registerInstruction(SetFlagI.class, new SetFlagStatement());
-            registerInstruction(SetI.class, new SetStatement());
-            registerInstruction(SetMarkerI.class, new SetMarkerStatement());
-            registerInstruction(SetPropI.class, new SetPropStatement());
-            registerInstruction(SetRateI.class, new SetRateStatement());
-            registerInstruction(SetRuleI.class, new SetRuleStatement());
-            registerInstruction(SetWeatherI.class, new WeatherSetStatement());
-            registerInstruction(SpawnBulletI.class, new SpawnBulletStatement());
-            registerInstruction(SpawnUnitI.class, new SpawnUnitStatement());
-            registerInstruction(SpawnWaveI.class, new SpawnWaveStatement());
-            registerInstruction(StopI.class, new StopStatement(), true);
-            registerInstruction(SyncI.class, new SyncStatement());
-            registerInstruction(UnitBindI.class, new UnitBindStatement());
-            registerInstruction(UnitControlI.class, new UnitControlStatement());
-            registerInstruction(UnitLocateI.class, new UnitLocateStatement());
-            registerInstruction(UnpackColorI.class, new UnpackColorStatement());
-            registerInstruction(WaitI.class, new WaitStatement(), true);
-            registerInstruction(WriteI.class, new WriteStatement());
-
-            Events.on(EventType.BlockBuildEndEvent.class, e -> {
-                if (CustomGameRules.autoProfile && e.tile.build instanceof LogicBuild build) {
-                    startProfiling(build);
-                }
-            });
-
-            initialized = true;
-        } catch (ReflectiveOperationException e) {
-            MlogDevTools.err("Failed to initialize instrumentation.", e);
-        }
+        initialized = true;
     }
 
     private static void registerInstruction(Class<? extends LInstruction> instructionClass, LStatement statement) {
@@ -153,17 +140,6 @@ public class InstrumentationEngine {
 
     public static void remove(LogicBuild build) {
         AuxiliaryStore.remove(build, AuxiliaryStore.instrumentation);
-    }
-
-    static Seq<LStatement> parse(String code, boolean privileged) {
-        try {
-            LParser parser = parserConstructor.newInstance(code, privileged);
-            //noinspection unchecked
-            return (Seq<LStatement>) parseMethod.invoke(parser);
-        } catch (ReflectiveOperationException e) {
-            MlogDevTools.err("Failed to parse code", e);
-            return new Seq<>();
-        }
     }
 
     private static Field[] getVarFields(Class<?> clazz) {

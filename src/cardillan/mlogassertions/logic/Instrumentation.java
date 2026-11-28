@@ -6,10 +6,7 @@ import cardillan.mlogassertions.auxiliary.AuxiliaryData;
 import cardillan.mlogassertions.data.CustomGameRules;
 import cardillan.mlogassertions.data.Snapshot;
 import cardillan.mlogassertions.data.SnapshotManager;
-import mindustry.logic.LExecutor;
-import mindustry.logic.LStatement;
-import mindustry.logic.LVar;
-import mindustry.logic.Senseable;
+import mindustry.logic.*;
 import mindustry.world.blocks.logic.LogicBlock;
 import mindustry.world.blocks.logic.LogicBlock.LogicBuild;
 
@@ -60,7 +57,7 @@ public class Instrumentation implements AuxiliaryData {
 
         // Parsing only serves to obtain a source code for each instruction
         // It is not possible to retrieve the source code from individual LInstruction instances
-        Seq<LStatement> parsedSeq = InstrumentationEngine.parse(executor.build.code, executor.privileged);
+        Seq<LStatement> parsedSeq = LAssembler.read(executor.build.code, executor.privileged);
 
         for (int i = 0; i < instructions.length; i++) {
             LExecutor.LInstruction instruction = instructions[i];
