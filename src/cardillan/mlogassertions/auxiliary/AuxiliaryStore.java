@@ -7,7 +7,9 @@ import arc.func.Cons2;
 import arc.func.Func;
 import arc.func.Prov;
 import arc.struct.ObjectMap;
+import arc.util.Log;
 import cardillan.mlogassertions.Constants;
+import cardillan.mlogassertions.MlogDevTools;
 import cardillan.mlogassertions.data.LogMessages;
 import cardillan.mlogassertions.data.LogMessages.LoggingData;
 import cardillan.mlogassertions.data.SnapshotManager.SnapshotRecord;
@@ -29,11 +31,19 @@ public class AuxiliaryStore {
     private static final ObjectMap<Senseable, AuxiliaryStore> auxiliaryStore = new ObjectMap<>();
 
     public static void init() {
-        Events.on(EventType.ResetEvent.class, e -> auxiliaryStore.clear());
-        Events.on(EventType.WorldLoadEndEvent.class, e -> auxiliaryStore.clear());
+        Events.on(EventType.ResetEvent.class, e -> {
+            MlogDevTools.debug("ResetEvent, clearing auxiliary data");
+            auxiliaryStore.clear();
+        });
+
+        Events.on(EventType.WorldLoadEvent.class, e -> {
+            MlogDevTools.debug("WorldLoadEvent, clearing auxiliary data");
+            auxiliaryStore.clear();
+        });
 
         Events.on(EventType.BlockBuildEndEvent.class, e -> {
             if (e.breaking && e.tile.build != null) {
+                MlogDevTools.debug("BlockBuildEndEvent, clearing auxiliary block data");
                 auxiliaryStore.remove(e.tile.build);
             }
         });
@@ -41,6 +51,7 @@ public class AuxiliaryStore {
         // For processors: recompilation resets the state
         Events.on(EventType.ConfigEvent.class, e -> {
             if (e.tile instanceof LogicBlock.LogicBuild && e.value instanceof byte[]) {
+                MlogDevTools.debug("ConfigEvent, resetting auxiliary block data");
                 reset(e.tile);
             }
         });
@@ -105,7 +116,7 @@ public class AuxiliaryStore {
         if (instance != null) {
             instance.resetData(object);
             if (object instanceof LogicBlock.LogicBuild build && Core.settings.getBool(Constants.generateSystemLogs, true)) {
-                LogMessages.addSystemMessage(build, Core.bundle.get("mlogdevtools.processor.reset"));
+                LogMessages.addSystemMessage(Log.LogLevel.info, build, Core.bundle.get("mlogdevtools.processor.reset"));
             } else {
                 if (instance.isEmpty()) auxiliaryStore.remove(object);
             }

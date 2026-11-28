@@ -6,6 +6,7 @@ import cardillan.mlogassertions.auxiliary.AuxiliaryStore;
 import cardillan.mlogassertions.data.CustomGameRules;
 import cardillan.mlogassertions.data.MapIndex;
 import cardillan.mlogassertions.data.MemoryVars;
+import cardillan.mlogassertions.data.ParseErrorHandler;
 import cardillan.mlogassertions.logic.AssertLogic;
 import cardillan.mlogassertions.logic.InstrumentationEngine;
 import cardillan.mlogassertions.ui.BuildConfiguration;
@@ -27,6 +28,8 @@ public class MlogDevTools extends Mod {
             MapIndex.init();
             MemoryVars.init();
             AuxiliaryStore.init();
+
+            ParseErrorHandler.init();
 
             // Logic
             AssertLogic.init();
@@ -67,6 +70,6 @@ public class MlogDevTools extends Mod {
     }
 
     public static void debug(@NonNls String message, Object... arguments) {
-        Log.debug(MLOG_DEV_TOOLS + message, arguments);
+        //Log.debug(MLOG_DEV_TOOLS + message, arguments);
     }
 }

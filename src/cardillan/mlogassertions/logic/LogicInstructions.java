@@ -456,7 +456,7 @@ public class LogicInstructions {
                 }
 
                 if (master != null) {
-                    LogMessages.addSystemMessage(exec.build,
+                    LogMessages.addSystemMessage(Log.LogLevel.info, exec.build,
                             Core.bundle.format("mlogdevtools.snapshots.createdsnapshot", type,master.id(),senseable));
                 }
             }

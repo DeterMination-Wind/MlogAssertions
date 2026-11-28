@@ -142,7 +142,10 @@ public class MapIndicators {
     }
 
     public static void reset(LogicBuild block) {
-        AuxiliaryStore.remove(block, AuxiliaryStore.indicatorData);
+        IndicatorData data = AuxiliaryStore.get(block, AuxiliaryStore.indicatorData);
+        if (data != null && !data.parseError) {
+            AuxiliaryStore.remove(block, AuxiliaryStore.indicatorData);
+        }
     }
 
     private static void effect(LogicBuild block) {
@@ -208,12 +211,12 @@ public class MapIndicators {
             }
         }
 
-        AuxiliaryStore.remove(block, AuxiliaryStore.indicatorData);
+        reset(block);
     }
 
     private static void draw(Senseable object, IndicatorData data) {
         LogicBuild block = (LogicBuild) object;
-        String message = data.text;
+        String message = data.parseError ? Core.bundle.get("mlogdevtools.parse.error") : data.text;
         if (block.tile.build != block) {
             return;
         }
@@ -284,6 +287,7 @@ public class MapIndicators {
         String text;
         LExecutor.WaitI wait;
         float curTime;
+        boolean parseError;
 
         public IndicatorData(Senseable object) {
         }
@@ -297,6 +301,10 @@ public class MapIndicators {
         public void setText(String text) {
             this.text = text;
             this.wait = null;
+        }
+
+        public void setParseError(boolean parseError) {
+            this.parseError = parseError;
         }
 
         @Override

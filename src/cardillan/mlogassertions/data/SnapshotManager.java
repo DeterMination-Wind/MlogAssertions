@@ -4,6 +4,7 @@ import arc.Core;
 import arc.struct.ObjectSet;
 import arc.struct.Queue;
 import arc.struct.Seq;
+import arc.util.Log;
 import cardillan.mlogassertions.auxiliary.AuxiliaryData;
 import cardillan.mlogassertions.auxiliary.AuxiliaryStore;
 import cardillan.mlogassertions.logic.SnapshotType;
@@ -52,7 +53,7 @@ public class SnapshotManager {
     public static void createUser(Senseable entity) {
         Snapshot snapshot = create(entity, SnapshotType.connected, Core.bundle.get("mlogdevtools.snapshots.usersnapshot"));
         if (snapshot != null && entity instanceof LogicBuild build) {
-            LogMessages.addSystemMessage(build, Core.bundle.format("mlogdevtools.snapshots.createdusersnapshot", snapshot.id(),
+            LogMessages.addSystemMessage(Log.LogLevel.info, build, Core.bundle.format("mlogdevtools.snapshots.createdusersnapshot", snapshot.id(),
                     entity));
         }
     }

@@ -43,10 +43,10 @@ public class LogMessages {
         }
     }
 
-    public static void addSystemMessage(LogicBuild build, String message) {
+    public static void addSystemMessage(Log.LogLevel level, LogicBuild build, String message) {
         if (maxMessages > 0 && Core.settings.getBool(Constants.generateSystemLogs, true)) {
             AuxiliaryStore.store(build, AuxiliaryStore.loggingData,
-                    data -> data.add(build, Core.graphics.getFrameId(), Log.LogLevel.info, String.valueOf((char)59407), message));
+                    data -> data.add(build, Core.graphics.getFrameId(), level, String.valueOf((char)59407), message));
         }
     }
 
@@ -73,6 +73,7 @@ public class LogMessages {
 
     public static class LoggingData implements AuxiliaryData {
         public final MessageQueue messages = new MessageQueue();
+        public String faultyCode;
         public int additions = 0;
 
         public LoggingData(Senseable object) {

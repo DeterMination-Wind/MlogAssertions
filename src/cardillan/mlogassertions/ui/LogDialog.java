@@ -416,6 +416,15 @@ public class LogDialog extends BaseDialog {
                     dialog.hide();
                 }).marginLeft(12f).row();
 
+                AuxiliaryStore.process(build, AuxiliaryStore.loggingData, d -> {
+                    if (d.faultyCode != null && !d.faultyCode.isEmpty()) {
+                        t.button(Core.bundle.get("mlogdevtools.log.copyfaultycode"), Icon.copy, style, () -> {
+                            Core.app.setClipboardText(d.faultyCode);
+                            dialog.hide();
+                        }).marginLeft(12f).row();
+                    }
+                });
+
                 t.button("@back", Icon.left, style, dialog::hide).padTop(10f).marginLeft(12f).name(s("back"));
             });
         });

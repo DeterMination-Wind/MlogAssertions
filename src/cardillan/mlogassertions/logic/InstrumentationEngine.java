@@ -5,7 +5,7 @@ import arc.Events;
 import arc.func.Cons;
 import arc.struct.ObjectMap;
 import arc.struct.ObjectSet;
-import arc.struct.Seq;
+import arc.util.Log;
 import cardillan.mlogassertions.MlogDevTools;
 import cardillan.mlogassertions.auxiliary.AuxiliaryStore;
 import cardillan.mlogassertions.data.CustomGameRules;
@@ -15,15 +15,12 @@ import cardillan.mlogassertions.data.SnapshotManager;
 import mindustry.game.EventType;
 import mindustry.logic.LCategory;
 import mindustry.logic.LExecutor.*;
-import mindustry.logic.LParser;
 import mindustry.logic.LStatement;
 import mindustry.logic.LVar;
 import mindustry.world.blocks.logic.LogicBlock.LogicBuild;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InaccessibleObjectException;
-import java.lang.reflect.Method;
 import java.util.Arrays;
 
 import static mindustry.logic.LStatements.*;
@@ -120,20 +117,20 @@ public class InstrumentationEngine {
     }
 
     public static Instrumentation startProfiling(LogicBuild build) {
-        LogMessages.addSystemMessage(build, Core.bundle.get("mlogdevtools.profiling.start"));
+        LogMessages.addSystemMessage(Log.LogLevel.info, build, Core.bundle.get("mlogdevtools.profiling.start"));
         return getInstrumentation(build, true, Instrumentation::startProfiling);
     }
 
     public static void stopProfiling(LogicBuild build) {
         getInstrumentation(build, false, instrumentation -> {
-            LogMessages.addSystemMessage(build, Core.bundle.get("mlogdevtools.profiling.stop"));
+            LogMessages.addSystemMessage(Log.LogLevel.info, build, Core.bundle.get("mlogdevtools.profiling.stop"));
             instrumentation.stopProfiling();
         });
     }
 
     public static Instrumentation clearProfilingData(LogicBuild build) {
         return getInstrumentation(build, false, instrumentation -> {
-            LogMessages.addSystemMessage(build, Core.bundle.get("mlogdevtools.profiling.reset"));
+            LogMessages.addSystemMessage(Log.LogLevel.info, build, Core.bundle.get("mlogdevtools.profiling.reset"));
             instrumentation.clearProfilingData();
         });
     }
