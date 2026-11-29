@@ -1,4 +1,4 @@
-package cardillan.mlogassertions.data;
+package cardillan.mlogassertions.logic;
 
 import arc.Core;
 import arc.func.Cons;
@@ -9,6 +9,7 @@ import arc.util.Log;
 import cardillan.mlogassertions.Constants;
 import cardillan.mlogassertions.MlogDevTools;
 import cardillan.mlogassertions.auxiliary.AuxiliaryStore;
+import cardillan.mlogassertions.data.LogMessages;
 import mindustry.Vars;
 import mindustry.core.World;
 import mindustry.gen.Building;
@@ -112,7 +113,6 @@ public class ParseErrorHandler {
         public DevToolsLogicBuild(LogicBlock block) {
             block.super();
             this.block = block;
-            MlogDevTools.info("Custom block instantiated");
         }
 
         @Override
@@ -180,12 +180,16 @@ public class ParseErrorHandler {
                     executor.load(asm);
                     executor.unit.objval = oldUnit;
                     executor.unit.isobj = true;
-                    AuxiliaryStore.process(this, AuxiliaryStore.indicatorData, d -> d.setParseError(false));
+                    if (!str.isEmpty()) {
+                        AuxiliaryStore.process(this, AuxiliaryStore.indicatorData, d -> d.setParseError(false));
+                    }
                 } catch (Exception e) {
                     error(this, str,e.getMessage());
+                    if (!Core.settings.getBool(Constants.parseErrorPreserve, true)) {
+                        code = "";
+                    }
 
                     //handle malformed code and replace it with nothing
-                    //keep old code!
                     executor.load(LAssembler.assemble("", block.privileged));
                 }
             }

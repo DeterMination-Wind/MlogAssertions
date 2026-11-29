@@ -36,11 +36,6 @@ public class AuxiliaryStore {
             auxiliaryStore.clear();
         });
 
-        Events.on(EventType.WorldLoadEvent.class, e -> {
-            MlogDevTools.debug("WorldLoadEvent, clearing auxiliary data");
-            auxiliaryStore.clear();
-        });
-
         Events.on(EventType.BlockBuildEndEvent.class, e -> {
             if (e.breaking && e.tile.build != null) {
                 MlogDevTools.debug("BlockBuildEndEvent, clearing auxiliary block data");

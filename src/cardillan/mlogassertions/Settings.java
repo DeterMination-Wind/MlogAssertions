@@ -11,8 +11,8 @@ import arc.scene.ui.layout.Scl;
 import arc.scene.ui.layout.Table;
 import arc.util.Log;
 import cardillan.mlogassertions.data.LogMessages;
-import cardillan.mlogassertions.data.ParseErrorHandler;
 import cardillan.mlogassertions.data.SnapshotManager;
+import cardillan.mlogassertions.logic.ParseErrorHandler;
 import cardillan.mlogassertions.ui.BuildConfiguration;
 import cardillan.mlogassertions.ui.LogicDialogAddon;
 import cardillan.mlogassertions.ui.MapIndicators;
@@ -65,9 +65,6 @@ public class Settings {
                                     format(Constants.warnEffectFrequency, "every", i),
                     i -> MapIndicators.warnEffectFrequency = i);
 
-            final String[] parseErrors = bundle(Constants.parseErrorTexts).split(";");
-            t.sliderPref(Constants.parseErrorHandling, parseErrors.length - 1, 0, parseErrors.length - 1, 1, i -> parseErrors[i]);
-
             category(t, "category-vars-screen");
 
             t.sliderPref(Constants.variableUpdateFrequency, 15, 0, 60, 5,
@@ -116,6 +113,11 @@ public class Settings {
 
             t.checkPref(Constants.snapshotOnBreakpoint, false);
             t.checkPref(Constants.snapshotOnAssertion, false);
+
+            category(t, "category-parse-errors");
+            final String[] parseErrors = bundle(Constants.parseErrorTexts).split(";");
+            t.sliderPref(Constants.parseErrorHandling, parseErrors.length - 1, 0, parseErrors.length - 1, 1, i -> parseErrors[i]);
+            t.checkPref(Constants.parseErrorPreserve, true);
         });
 
         Vars.ui.settings.hidden(() -> {

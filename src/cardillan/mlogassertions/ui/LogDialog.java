@@ -418,10 +418,13 @@ public class LogDialog extends BaseDialog {
 
                 AuxiliaryStore.process(build, AuxiliaryStore.loggingData, d -> {
                     if (d.faultyCode != null && !d.faultyCode.isEmpty()) {
-                        t.button(Core.bundle.get("mlogdevtools.log.copyfaultycode"), Icon.copy, style, () -> {
+                        var button = t.button(Core.bundle.get("mlogdevtools.log.copyfaultycode"), Icon.copy, style, () -> {
                             Core.app.setClipboardText(d.faultyCode);
                             dialog.hide();
-                        }).marginLeft(12f).row();
+                        }).marginLeft(12f).get();
+                        Color color = new Color(0xfaa092ff);
+                        for (var child : button.getChildren()) child.setColor(color);
+                        t.row();
                     }
                 });
 
