@@ -335,6 +335,7 @@ The Settings screen is divided into several sections.
 * **Take a snapshot on a failed assertion**: when enabled, an isolated snapshot will be automatically created when an assertion fails.
 
 ## Silent parse errors
+
 * **Parse error handling**: determines how [silent parse errors](#silent-parse-error-detection) are handled:
   * **none**: silent parse errors are not detected or indicated,
   * **schematics**: silent parse errors are detected after a schematic containing problematic processor(s) is built,
