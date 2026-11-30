@@ -38,6 +38,7 @@ public class MapIndicators {
     public static int minWaitTimeUpdate = 1000;
     public static int processorUpdatesPerTick = 50;
     public static int warnEffectFrequency = 0;
+    public static boolean indicateStopped = true;
     public static float layer = Layer.darkness + 1;
     public static float waitLayer = Layer.turret + 1;
     public static float textWidth = 110f;
@@ -201,10 +202,11 @@ public class MapIndicators {
                 // These are handled in the instruction itself
                 return;
             }
-            if (instruction instanceof LExecutor.StopI) {
+            if (instruction instanceof LExecutor.StopI && indicateStopped) {
                 setMessage(block, () -> Core.bundle.format("assertions.stoppedAt", ix));
                 return;
             }
+
             if (minWaitTimeUpdate > 0 && instruction instanceof LExecutor.WaitI wait && 1000 * wait.value.num() >= minWaitTimeUpdate) {
                 AuxiliaryStore.store(block, AuxiliaryStore.indicatorData, r -> r.setWait(wait));
                 return;

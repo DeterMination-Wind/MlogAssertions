@@ -16,6 +16,8 @@ import java.util.BitSet;
 public class Instrumentation implements AuxiliaryData {
     public static final String UNKNOWN_INSTRUCTION = "unknown instruction";
 
+    public static boolean stopProfilingOnStop = true;
+
     public final LExecutor executor;
 
     // Profiling: constant data
@@ -291,7 +293,7 @@ public class Instrumentation implements AuxiliaryData {
                 createSnapshot(index, vars());
             }
 
-            if (exec.stop) {
+            if (exec.stop && stopProfilingOnStop) {
                 profiling = false;
                 snapshotSteps = 0;
             }
@@ -327,7 +329,7 @@ public class Instrumentation implements AuxiliaryData {
                 createSnapshot(index, vars());
             }
 
-            if (exec.stop) {
+            if (exec.stop && stopProfilingOnStop) {
                 profiling = false;
                 snapshotSteps = 0;
             }

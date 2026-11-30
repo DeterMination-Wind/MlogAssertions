@@ -27,9 +27,7 @@ public class Constants {
     public static final String minWaitTimeUpdate = "mlogdevtools-min-wait-time-update";
     public static final String processorUpdatesPerTick = "mlogdevtools-processor-updates-per-tick";
     public static final String warnEffectFrequency = "mlogdevtools-warn-effect-frequency";
-    public static final String parseErrorHandling = "mlogdevtools-parse-error-handling";
-    public static final String parseErrorPreserve = "mlogdevtools-parse-error-preserve";
-    public static final String parseErrorTexts = "mlogdevtools-parse-error-texts";
+    public static final String indicateStoppedProcessors = "mlogdevtools-indicate-stopped-processors";
 
     public static final String variableUpdateFrequency = "mlogdevtools-variable-update-frequency";
     public static final String varsSignificantDigits = "mlogdevtools-vars-significant-digits";
@@ -46,6 +44,7 @@ public class Constants {
     public static final String freeCameraOnBreakpoint = "mlogdevtools-free-camera-on-breakpoint";
 
     public static final String startProfilerImmediately = "mlogdevtools-start-profiler-immediately";
+    public static final String stopProfilerOnStop = "mlogdevtools-stop-profiler-on-stop";
 
     public static final String logMessageLimit = "mlogdevtools-log-message-limit";
     public static final String logLevelLimit = "mlogdevtools-log-level-limit";
@@ -55,4 +54,8 @@ public class Constants {
     public static final String snapshotLimit = "mlogdevtools-snapshot-limit-0";
     public static final String snapshotOnBreakpoint = "mlogdevtools-snapshot-on-breakpoint";
     public static final String snapshotOnAssertion = "mlogdevtools-snapshot-on-assertion";
+
+    public static final String parseErrorHandling = "mlogdevtools-parse-error-handling";
+    public static final String parseErrorPreserve = "mlogdevtools-parse-error-preserve";
+    public static final String parseErrorTexts = "mlogdevtools-parse-error-texts";
 }

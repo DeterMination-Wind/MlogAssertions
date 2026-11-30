@@ -12,6 +12,7 @@ import arc.scene.ui.layout.Table;
 import arc.util.Log;
 import cardillan.mlogassertions.data.LogMessages;
 import cardillan.mlogassertions.data.SnapshotManager;
+import cardillan.mlogassertions.logic.Instrumentation;
 import cardillan.mlogassertions.logic.ParseErrorHandler;
 import cardillan.mlogassertions.ui.BuildConfiguration;
 import cardillan.mlogassertions.ui.LogicDialogAddon;
@@ -65,6 +66,9 @@ public class Settings {
                                     format(Constants.warnEffectFrequency, "every", i),
                     i -> MapIndicators.warnEffectFrequency = i);
 
+            t.checkPref(Constants.indicateStoppedProcessors, true, b -> MapIndicators.indicateStopped = b);
+
+
             category(t, "category-vars-screen");
 
             t.sliderPref(Constants.variableUpdateFrequency, 15, 0, 60, 5,
@@ -91,6 +95,7 @@ public class Settings {
             category(t, "category-profiling");
 
             t.checkPref(Constants.startProfilerImmediately, false);
+            t.checkPref(Constants.stopProfilerOnStop, true, b -> Instrumentation.stopProfilingOnStop = b);
 
             category(t, "category-logging");
 
@@ -132,12 +137,16 @@ public class Settings {
         MapIndicators.minWaitTimeUpdate = Core.settings.getInt(Constants.minWaitTimeUpdate);
         MapIndicators.processorUpdatesPerTick = Core.settings.getInt(Constants.processorUpdatesPerTick, 50);
         MapIndicators.warnEffectFrequency = Core.settings.getInt(Constants.warnEffectFrequency);
+        MapIndicators.indicateStopped = Core.settings.getBool(Constants.indicateStoppedProcessors, true);
+
         SnapshotManager.maxSnapshots = Core.settings.getInt(Constants.snapshotLimit);
 
         VarsDialog.updateFrequency = Core.settings.getInt(Constants.variableUpdateFrequency);
         VarsDialog.significantDigits = Core.settings.getInt(Constants.varsSignificantDigits);
 
         LogMessages.maxMessages = Core.settings.getInt(Constants.logMessageLimit);
+
+        Instrumentation.stopProfilingOnStop = Core.settings.getBool(Constants.stopProfilerOnStop, true);
     }
 
     private static String bundle(@NonNls String key) {

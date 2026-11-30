@@ -52,6 +52,8 @@ By activating a profiler, it is possible to get execution statistics for the pro
 
 Profiling a program allows you to identify the instructions the processor has spent the most time executing. Profiling is relatively low-cost (at least compared to the snapshotting), and can be safely left active on many processors for long periods of time.
 
+The profiler is stopped when the `stop` instruction is executed. A `stop` instruction usually indicates the processor's job is done, or an error has been encountered. Sometimes a schematic may use `stop` to temporarily pause processing, using other processors to resume execution. In such cases, it is possible to prevent the profiler from stopping on `stop` instruction in settings.
+
 # Logging
 
 A message can be added to an in-game log using the [`log` instruction](#instruction-log). Logged messages can be inspected on the **Log** screen, including logs from processors connected to the current one via links or variables. The log content can be copied to the clipboard or saved to a file. Basic filtering by level and category is available. Logged messages aren't saved in the map file and are lost when exiting the map.
@@ -304,6 +306,7 @@ The Settings screen is divided into several sections.
 * **Show waits longer than**: sets the minimal wait time specified in the `wait` instruction parameter which causes the wait to be indicated on processors. It is possible to completely hide the indication by moving the slider all the way to the left.
 * **Processor updates per tick**: to indicate the stopped and waiting processors, the mod needs to inspect the state of all processors on the map periodically. At most the given number of processors gets inspected in each tick. If there are a lot of processors on the map and the performance suffers, reducing this value may help.
 * **Visual warning**: governs the use of visual effects on the map itself to draw attention to stopped or failed processors. Effects can be turned off completely, performed just once when the processor is stopped or failed, or performed periodically with a given interval.
+* **Indicate stopped processors**: when a stopped processor is detected on the map, a message will be displayed, similar to the one shown when an assertion fails.
 
 ## Vars/Memory/Properties screen
 
@@ -320,6 +323,7 @@ The Settings screen is divided into several sections.
 ## Profiler
 
 * **Start the profiler immediately**: when active, the profiler is started as soon as the **Profiler** screen is opened.
+* **Stop the profiler on `stop` instruction**: when active, the profiler stops when the stop instruction (or any other instruction setting the "stop" flag) is executed.
 
 ## Logging
 
