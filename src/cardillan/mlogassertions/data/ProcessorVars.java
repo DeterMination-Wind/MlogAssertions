@@ -194,7 +194,7 @@ public class ProcessorVars extends BaseVariableValues {
         };
     }
 
-    private static boolean isTemp(String name) {
+    public static boolean isTemp(String name) {
         return name.startsWith("*tmp"); //NON-NLS
     }
 

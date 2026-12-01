@@ -164,7 +164,7 @@ public class ProfileDialog extends BaseDialog {
                             })).minWidth(65f).width(65f);
 
                             ProgressBackground ratio = new ProgressBackground(barColor, fillColor);
-                            Label source = new Label(instrumentation.source[indexes[ind]]);
+                            Label source = new Label(InstrumentationEngine.syntaxHighlighting ? instrumentation.highlight[indexes[ind]] : instrumentation.source[indexes[ind]]);
                             t.stack(ratio, new Table(l -> {
                                 l.add(source).color(Color.lightGray)
                                         .minWidth(0f).left().growX().fillX().padLeft(10f).padRight(10f)
@@ -186,7 +186,7 @@ public class ProfileDialog extends BaseDialog {
                                     prevIndex[ind] = index;
                                     numImage.setColor(colors ? instrumentation.colors[index] : basicColor);
                                     numLabel.setText(String.valueOf(index));
-                                    source.setText(instrumentation.source[index]);
+                                    source.setText(InstrumentationEngine.syntaxHighlighting ? instrumentation.highlight[indexes[ind]] : instrumentation.source[indexes[ind]]);
                                 }
 
                                 boolean covered = instrumentation.steps[index] > 0 || instrumentation.covered.get(index);

@@ -1,12 +1,15 @@
 package cardillan.mlogassertions.logic;
 
 import arc.graphics.Color;
-import arc.struct.Seq;
 import cardillan.mlogassertions.auxiliary.AuxiliaryData;
 import cardillan.mlogassertions.data.CustomGameRules;
 import cardillan.mlogassertions.data.Snapshot;
 import cardillan.mlogassertions.data.SnapshotManager;
-import mindustry.logic.*;
+import cardillan.mlogassertions.logic.InstrumentationEngine.ParsedCode;
+import mindustry.logic.LAssembler;
+import mindustry.logic.LExecutor;
+import mindustry.logic.LVar;
+import mindustry.logic.Senseable;
 import mindustry.world.blocks.logic.LogicBlock;
 import mindustry.world.blocks.logic.LogicBlock.LogicBuild;
 
@@ -23,8 +26,9 @@ public class Instrumentation implements AuxiliaryData {
     // Profiling: constant data
     public final int maxInstructionScale;
     public final LExecutor.LInstruction[] instructions;
-    public final String[] source;
     public final Color[] colors;
+    public final String[] source;
+    public final String[] highlight;
     public final int size;
 
     // Profiling: live data
@@ -60,15 +64,17 @@ public class Instrumentation implements AuxiliaryData {
         this.time = new double[size];
         this.colors = new Color[size];
         this.source = new String[size];
+        this.highlight = new String[size];
 
         // Parsing only serves to obtain a source code for each instruction
         // It is not possible to retrieve the source code from individual LInstruction instances
-        Seq<LStatement> parsedSeq = LAssembler.read(executor.build.code, executor.privileged);
+        ParsedCode parsedCode = InstrumentationEngine.parse(executor.build.code, executor.privileged);
 
         for (int i = 0; i < instructions.length; i++) {
             LExecutor.LInstruction instruction = instructions[i];
-            source[i] = i < parsedSeq.size ? printInstruction(parsedSeq.get(i)) : UNKNOWN_INSTRUCTION;
             colors[i] = InstrumentationEngine.getCategory(instruction).color.cpy().mul(0.8f);
+            source[i] = i < parsedCode.normal.size ? parsedCode.normal.get(i) : UNKNOWN_INSTRUCTION;
+            highlight[i] = i < parsedCode.highlight.size ? parsedCode.highlight.get(i) : UNKNOWN_INSTRUCTION;
             branching[i] = instruction instanceof LExecutor.JumpI ? 0 : -1;
             instructions[i] = instrument(instruction);
         }
@@ -177,80 +183,6 @@ public class Instrumentation implements AuxiliaryData {
 
         return instruction instanceof LExecutor.WaitI wait ? new InstrumentedWait(wait)
                 : noYields ? new BasicInstrumentedInstruction(instruction) : new YieldingInstrumentedInstruction(instruction);
-    }
-
-    private String printInstruction(LStatement statement) {
-        sbr.setLength(0);
-        statement.write(sbr);
-        return sbr.toString();
-    }
-
-    private String printInstructionHighlight(LStatement statement) {
-        sbr.setLength(0);
-        sbr.append("[#61AFEF]");
-        statement.write(sbr);
-
-        int pos = 0;
-        while ((pos = sbr.indexOf("\t", pos)) >= 0) {
-            sbr.setCharAt(pos, ' ');
-            pos++;
-        }
-
-        pos = 1;
-        while ((pos = sbr.indexOf("[", pos)) >= 0) {
-            sbr.insert(pos, '[');
-            pos += 2;
-        }
-
-        pos = sbr.indexOf(" ");
-        while (pos > 0) {
-            while (pos < sbr.length() && sbr.charAt(pos) == ' ') pos++;
-            if (pos >= sbr.length()) break;
-
-            if (sbr.charAt(pos) == '"') {
-                sbr.insert(pos, "[#E5C07B]");
-                pos = string(pos + 9);
-            } else {
-                String token = token(pos);
-                if (token == null || token.isEmpty()) break;
-                LVar var = asm.var(token);
-                if (var.constant) {
-                    sbr.insert(pos, token.charAt(0) == '@' ? "[#1FAB89]" : var.isobj ? "[#7F848E]" : "[#D19A66]");
-                } else {
-                    // variable
-                    sbr.insert(pos, "[#00C897]");
-                }
-                pos += token.length() + 9;
-            }
-        }
-
-        return sbr.toString();
-    }
-
-    private String token(int pos) {
-        int from = pos;
-        while (pos < sbr.length() && sbr.charAt(pos) != ' ') pos++;
-        return sbr.substring(from, pos);
-    }
-
-    private int string(int pos) {
-        int from = pos;
-        while(++pos < sbr.length()) {
-            char c = sbr.charAt(pos);
-            if (c != '\\' || pos + 1 >= sbr.length() || sbr.charAt(pos + 1) != 'n' && sbr.charAt(pos + 1) != '"' && sbr.charAt(pos + 1) != '\\') {
-                if (c == '\\' && pos + 1 < sbr.length() && sbr.charAt(pos + 1) == 'u') {
-                    if (pos + 5 >= sbr.length()) return sbr.length();
-                    pos += 5;
-                } else {
-                    if (c == '\n') return sbr.length();
-                    if (c == '"') break;
-                }
-            } else {
-                ++pos;
-            }
-        }
-
-        return pos;
     }
 
     public interface InstrumentedInstruction extends LExecutor.LInstruction {

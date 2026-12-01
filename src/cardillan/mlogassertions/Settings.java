@@ -13,6 +13,7 @@ import arc.util.Log;
 import cardillan.mlogassertions.data.LogMessages;
 import cardillan.mlogassertions.data.SnapshotManager;
 import cardillan.mlogassertions.logic.Instrumentation;
+import cardillan.mlogassertions.logic.InstrumentationEngine;
 import cardillan.mlogassertions.logic.ParseErrorHandler;
 import cardillan.mlogassertions.ui.BuildConfiguration;
 import cardillan.mlogassertions.ui.LogicDialogAddon;
@@ -96,6 +97,7 @@ public class Settings {
 
             t.checkPref(Constants.startProfilerImmediately, false);
             t.checkPref(Constants.stopProfilerOnStop, true, b -> Instrumentation.stopProfilingOnStop = b);
+            t.checkPref(Constants.syntaxHighlighting, true, b -> InstrumentationEngine.syntaxHighlighting = b);
 
             category(t, "category-logging");
 
@@ -147,6 +149,7 @@ public class Settings {
         LogMessages.maxMessages = Core.settings.getInt(Constants.logMessageLimit);
 
         Instrumentation.stopProfilingOnStop = Core.settings.getBool(Constants.stopProfilerOnStop, true);
+        InstrumentationEngine.syntaxHighlighting = Core.settings.getBool(Constants.syntaxHighlighting, true);
     }
 
     private static String bundle(@NonNls String key) {

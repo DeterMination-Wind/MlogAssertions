@@ -3,35 +3,55 @@ package cardillan.mlogassertions.logic;
 import arc.Core;
 import arc.Events;
 import arc.func.Cons;
+import arc.func.Prov;
 import arc.struct.ObjectMap;
 import arc.struct.ObjectSet;
+import arc.struct.Seq;
 import arc.util.Log;
+import cardillan.mlogassertions.Accessor;
 import cardillan.mlogassertions.MlogDevTools;
 import cardillan.mlogassertions.auxiliary.AuxiliaryStore;
-import cardillan.mlogassertions.data.CustomGameRules;
-import cardillan.mlogassertions.data.LogMessages;
-import cardillan.mlogassertions.data.Snapshot;
-import cardillan.mlogassertions.data.SnapshotManager;
+import cardillan.mlogassertions.data.*;
+import cardillan.mlogassertions.ui.VarsDialog;
 import mindustry.game.EventType;
-import mindustry.logic.LCategory;
+import mindustry.logic.*;
 import mindustry.logic.LExecutor.*;
-import mindustry.logic.LStatement;
-import mindustry.logic.LVar;
 import mindustry.world.blocks.logic.LogicBlock.LogicBuild;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InaccessibleObjectException;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 
 import static mindustry.logic.LStatements.*;
 
 public class InstrumentationEngine {
+    public static boolean syntaxHighlighting = true;
+
     static boolean initialized = false;
     static final ObjectMap<Class<?>, Field[]> varFields = new ObjectMap<>();
     static final ObjectMap<Class<?>, LCategory> categories = new ObjectMap<>();
     static final ObjectSet<Class<?>> noYielding = new ObjectSet<>();
 
+    static Constructor<LParser> parserConstructor;
+    static Method parseMethod;
+    static boolean parserInitialized = false;
+
     public static void init() {
+        try {
+            parserConstructor = LParser.class.getDeclaredConstructor(String.class, boolean.class);
+            parserConstructor.setAccessible(true);
+            parserConstructor.newInstance("", false);       // try it out
+
+            parseMethod = LParser.class.getDeclaredMethod("parse");
+            parseMethod.setAccessible(true);
+
+            parserInitialized = true;
+        } catch (ReflectiveOperationException e) {
+            MlogDevTools.err("Failed to initialize instrumentation.", e);
+        }
+
         // Preload all known classes
         registerInstruction(ApplyEffectI.class, new ApplyStatusStatement());
         registerInstruction(ClientDataI.class, new ClientDataStatement());
@@ -139,6 +159,129 @@ public class InstrumentationEngine {
         AuxiliaryStore.remove(build, AuxiliaryStore.instrumentation);
     }
 
+    static ParsedCode parse(String code, boolean privileged) {
+        if (syntaxHighlighting && parserInitialized) {
+            try {
+                LParser parser = parserConstructor.newInstance(code, privileged);
+                String[] tokens = Accessor.from(parser).access("tokens").get(String[].class);
+                Prov<Integer> tok = Accessor.from(parser).access("tok").getter(Integer.class);
+                InterceptingSeq seq = new InterceptingSeq(tokens, tok);
+                Accessor.from(parser).access("statements").set(seq);
+
+                parseMethod.invoke(parser);
+                return seq.parsedCode;
+            } catch (ReflectiveOperationException | Accessor.AccessException e) {
+                MlogDevTools.err("Failed to parse code", e);
+                return new ParsedCode();
+            }
+        } else {
+            Seq<LStatement> statements = LAssembler.read(code, privileged);
+            StringBuilder sbr = new StringBuilder();
+            ParsedCode result = new ParsedCode();
+            statements.each(s ->{
+                sbr.setLength(0);
+                s.write(sbr);
+                String str = VarsDialog.escape(sbr.toString());
+                result.normal.add(str);
+                result.highlight.add(str);
+            });
+            return result;
+        }
+    }
+
+    private static class InterceptingAssembler extends LAssembler {
+        public final String[] tokens;
+        public final LVar[] vars;
+
+        public InterceptingAssembler(String[] tokens) {
+            this.tokens = tokens;
+            this.vars = new LVar[tokens.length];
+        }
+
+        public void prepare() {
+            Arrays.fill(vars, null);
+        }
+
+        @Override
+        public LVar var(String symbol) {
+            LVar result = super.var(symbol);
+            for (int i = 0; i < tokens.length; i++) {
+                if (tokens[i] == symbol) {
+                    vars[i] = result;
+                    break;
+                }
+            }
+            return result;
+        }
+    }
+
+    private static class InterceptingSeq extends Seq<LStatement> {
+        private final ParsedCode parsedCode = new ParsedCode();
+        private final String[] tokens;
+        private final Prov<Integer> tok;
+        private final InterceptingAssembler assembler;
+        StringBuilder sbNormal = new StringBuilder();
+        StringBuilder sbHighlight = new StringBuilder();
+
+        public InterceptingSeq(String[] tokens, Prov<Integer> tok) {
+            this.tokens = tokens;
+            this.tok = tok;
+            this.assembler = new InterceptingAssembler(tokens);
+        }
+
+        @Override
+        public Seq<LStatement> add(LStatement statement) {
+            assembler.prepare();
+            statement.build(assembler);
+
+            sbNormal.append(tokens[0]);
+            sbHighlight.append(opcode);
+            sbHighlight.append(tokens[0]);
+
+            int count = tok.get();
+            for (int i = 1; i < count; i++) {
+                String token = VarsDialog.escape(tokens[i]);
+                sbNormal.append(' ');
+                sbNormal.append(token);
+
+                sbHighlight.append("[] ");
+                sbHighlight.append(findColor(tokens[i], assembler.vars[i]));
+                sbHighlight.append(token);
+            }
+
+            parsedCode.normal.add(sbNormal.toString());
+            parsedCode.highlight.add(sbHighlight.toString());
+            sbNormal.setLength(0);
+            sbHighlight.setLength(0);
+
+            return super.add(statement);
+        }
+    }
+
+    private static final String opcode = "[#56B4E9]";
+    private static final String keyword = "[#80CBC4]";
+    //private static final String string = "[#8FD99A]";
+    private static final String string = "[#1FAB89]";
+    private static final String literal = "[#F0B66D]";
+    //private static final String builtin = "[#E6A0C4]";
+    //private static final String builtin = "[#FF8585]";
+    private static final String builtin = "[#F08080]";
+    private static final String variable = "[#D4D4D4]";
+    private static final String constant = "[#C792EA]";
+    private static final String temporary = "[#A0A0A0]";
+
+    private static String findColor(String token, LVar var) {
+        if (var == null) {
+            return keyword;
+        } else if (token.charAt(0) == '"') {
+            return string;
+        } else if (var.constant) {
+            return token.charAt(0) == '@' ? builtin : var.name.length() > token.length() ? literal : constant;
+        } else {
+            return ProcessorVars.isTemp(token) ? temporary : variable;
+        }
+    }
+
     private static Field[] getVarFields(Class<?> clazz) {
         Field[] fields = varFields.get(clazz);
         if (fields != null) return fields;
@@ -194,5 +337,10 @@ public class InstrumentationEngine {
         } else {
             return null;
         }
+    }
+
+    public static class ParsedCode {
+        public final Seq<String> normal = new Seq<>();
+        public final Seq<String> highlight = new Seq<>();
     }
 }

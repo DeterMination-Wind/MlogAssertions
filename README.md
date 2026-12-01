@@ -324,6 +324,7 @@ The Settings screen is divided into several sections.
 
 * **Start the profiler immediately**: when active, the profiler is started as soon as the **Profiler** screen is opened.
 * **Stop the profiler on `stop` instruction**: when active, the profiler stops when the stop instruction (or any other instruction setting the "stop" flag) is executed.
+* **Syntax highlighting**: activates/deactivates mlog syntax highlighting in the **Profiler** screen. The syntax highlighting might fail if some mods use implement custom instruction in a non-standard way, in which case it can be turned off here. When reactivated, the syntax highlighting reappears when the profiler is restarted.
 
 ## Logging
 

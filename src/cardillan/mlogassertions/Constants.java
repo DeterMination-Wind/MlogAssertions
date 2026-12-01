@@ -45,6 +45,7 @@ public class Constants {
 
     public static final String startProfilerImmediately = "mlogdevtools-start-profiler-immediately";
     public static final String stopProfilerOnStop = "mlogdevtools-stop-profiler-on-stop";
+    public static final String syntaxHighlighting = "mlogdevtools-syntax-highlighting";
 
     public static final String logMessageLimit = "mlogdevtools-log-message-limit";
     public static final String logLevelLimit = "mlogdevtools-log-level-limit";
