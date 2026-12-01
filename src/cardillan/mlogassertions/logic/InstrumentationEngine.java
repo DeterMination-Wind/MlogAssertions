@@ -239,13 +239,17 @@ public class InstrumentationEngine {
             sbHighlight.append(tokens[0]);
 
             int count = tok.get();
+            int max = count - 1;
+            while (max > 0 && assembler.vars[max] == null) max--;
+            if (max <= 0) max = Integer.MAX_VALUE;
+
             for (int i = 1; i < count; i++) {
                 String token = VarsDialog.escape(tokens[i]);
                 sbNormal.append(' ');
                 sbNormal.append(token);
 
                 sbHighlight.append("[] ");
-                sbHighlight.append(findColor(tokens[i], assembler.vars[i]));
+                sbHighlight.append(findColor(tokens[i], assembler.vars[i], i > max));
                 sbHighlight.append(token);
             }
 
@@ -270,9 +274,9 @@ public class InstrumentationEngine {
     private static final String constant = "[#C792EA]";
     private static final String temporary = "[#A0A0A0]";
 
-    private static String findColor(String token, LVar var) {
+    private static String findColor(String token, LVar var, boolean superfluous) {
         if (var == null) {
-            return keyword;
+            return superfluous ? temporary : keyword;
         } else if (token.charAt(0) == '"') {
             return string;
         } else if (var.constant) {
