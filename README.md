@@ -307,6 +307,7 @@ The Settings screen is divided into several sections.
 * **Processor updates per tick**: to indicate the stopped and waiting processors, the mod needs to inspect the state of all processors on the map periodically. At most the given number of processors gets inspected in each tick. If there are a lot of processors on the map and the performance suffers, reducing this value may help.
 * **Visual warning**: governs the use of visual effects on the map itself to draw attention to stopped or failed processors. Effects can be turned off completely, performed just once when the processor is stopped or failed, or performed periodically with a given interval.
 * **Indicate stopped processors**: when a stopped processor is detected on the map, a message will be displayed, similar to the one shown when an assertion fails.
+* **Display processor update order**: draws each processor's update index on the map. Useful then developing schematics that depend on exact processor update order (such as subframe).
 
 ## Vars/Memory/Properties screen
 

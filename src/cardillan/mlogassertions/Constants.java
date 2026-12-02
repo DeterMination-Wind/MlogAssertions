@@ -28,6 +28,7 @@ public class Constants {
     public static final String processorUpdatesPerTick = "mlogdevtools-processor-updates-per-tick";
     public static final String warnEffectFrequency = "mlogdevtools-warn-effect-frequency";
     public static final String indicateStoppedProcessors = "mlogdevtools-indicate-stopped-processors";
+    public static final String showUpdateOrder = "mlogdevtools-show-update-order";
 
     public static final String variableUpdateFrequency = "mlogdevtools-variable-update-frequency";
     public static final String varsSignificantDigits = "mlogdevtools-vars-significant-digits";

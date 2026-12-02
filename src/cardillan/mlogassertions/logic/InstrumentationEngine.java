@@ -243,14 +243,23 @@ public class InstrumentationEngine {
             while (max > 0 && assembler.vars[max] == null) max--;
             if (max <= 0) max = Integer.MAX_VALUE;
 
+            String lastColor = null;
             for (int i = 1; i < count; i++) {
                 String token = VarsDialog.escape(tokens[i]);
+                char ch = token.charAt(0);
+                boolean adjust = ch == '.' || ch == ':';
+
                 sbNormal.append(' ');
+                if (adjust) sbNormal.append(' ');
                 sbNormal.append(token);
 
                 sbHighlight.append("[] ");
-                sbHighlight.append(findColor(tokens[i], assembler.vars[i], i > max));
+                String color = findColor(tokens[i], assembler.vars[i], i > max);
+                if (adjust && color == lastColor) sbHighlight.append(' ');
+                sbHighlight.append(color);
                 sbHighlight.append(token);
+
+                lastColor = color;
             }
 
             parsedCode.normal.add(sbNormal.toString());

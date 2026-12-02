@@ -17,7 +17,10 @@ import cardillan.mlogassertions.logic.Instrumentation;
 import cardillan.mlogassertions.ui.MapIndicators.IndicatorData;
 import mindustry.game.EventType;
 import mindustry.logic.Senseable;
+import mindustry.world.blocks.ConstructBlock;
 import mindustry.world.blocks.logic.LogicBlock;
+
+import java.util.Objects;
 
 /// This class manages auxiliary data stored with all kinds of objects on the map (processors, memory blocks,
 /// any other building or units).
@@ -39,7 +42,11 @@ public class AuxiliaryStore {
         Events.on(EventType.BlockBuildEndEvent.class, e -> {
             if (e.breaking && e.tile.build != null) {
                 MlogDevTools.debug("BlockBuildEndEvent, clearing auxiliary block data");
-                auxiliaryStore.remove(e.tile.build);
+                if (e.tile.build instanceof ConstructBlock.ConstructBuild c && c.prevBuild != null) {
+                    c.prevBuild.each(Objects::nonNull, auxiliaryStore::remove);
+                } else {
+                    auxiliaryStore.remove(e.tile.build);
+                }
             }
         });
 

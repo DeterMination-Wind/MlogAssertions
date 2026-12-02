@@ -39,6 +39,7 @@ public class MapIndicators {
     public static int processorUpdatesPerTick = 50;
     public static int warnEffectFrequency = 0;
     public static boolean indicateStopped = true;
+    public static boolean showUpdateOrder = false;
     public static float layer = Layer.darkness + 1;
     public static float waitLayer = Layer.turret + 1;
     public static float textWidth = 110f;
@@ -47,8 +48,9 @@ public class MapIndicators {
     static final Color color = Color.coral;
 
     // Camera bounds
-    private static final Rect wideBounds = new Rect();
+    private static final Rect cameraBounds = new Rect();
     private static final Rect narrowBounds = new Rect();
+    private static final Rect wideBounds = new Rect();
     private static final Rect hitbox = new Rect();
 
     // Active messages
@@ -76,14 +78,21 @@ public class MapIndicators {
         Events.run(EventType.Trigger.drawOver, () -> {
             checkBlocks();
 
-            camera.bounds(narrowBounds);
-            wideBounds.set(narrowBounds);
+            camera.bounds(cameraBounds);
+            narrowBounds.set(cameraBounds);
             narrowBounds.grow(tilesize * 2f);
+            wideBounds.set(cameraBounds);
             wideBounds.grow(tilesize * 10f);
 
             AuxiliaryStore.each(AuxiliaryStore.indicatorData, MapIndicators::draw);
             if (breakpointProc != null) {
                 draw(breakpointProc, breakpointMessage);
+            }
+
+            if (showUpdateOrder) {
+                for (int i = 0; i < MapIndex.processors.size; i++) {
+                    drawOrder(MapIndex.processors.get(i), i + 1);
+                }
             }
         });
 
@@ -283,6 +292,57 @@ public class MapIndicators {
         Lines.stroke((blockSize + 1) * 0.25f);
         Lines.poly(x, y, sides, block.tile.block().size * 2.5f);
         Draw.z(z);
+    }
+
+    private static final float[] widths = new float[20];
+
+    private static void drawOrder(LogicBuild block, int index) {
+        // No processing when out of bounds
+        block.hitbox(hitbox);
+        if (!cameraBounds.overlaps(hitbox)) return;
+        String str = String.valueOf(index);
+
+        float blockSize = block.block.size * tilesize - 0.5f;
+
+        float x = block.getX();
+        float y = block.getY();
+
+        Draw.z(layer);
+        float z = Drawf.text();
+
+        Font font = Fonts.outline;
+        GlyphLayout l = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
+        boolean ints = font.usesIntegerPositions();
+        font.getData().setScale(1 / 4f / Scl.scl(1f));
+        font.setUseIntegerPositions(false);
+
+        float width = widths[str.length()];
+        if (width == 0) {
+            String str0 = "0".repeat(str.length());
+            l.setText(font, str0, color, textWidth, Align.left, true);
+            widths[str.length()] = width = l.width;
+        }
+
+        if (width > blockSize) {
+            font.getData().setScale(1 / 4f / Scl.scl(1f) * (blockSize / width));
+        }
+
+        l.setText(font, str, color, textWidth, Align.left, true);
+
+        float hoffset = switch ((int) block.block.size) {
+            case 1 -> index <= 9 ? 0 : block.tile.x % 2 == 0 ? -1f : 1f;
+            case 2 -> index <= 999 ? 0 : (block.tile.x / 2) % 2 == 0 ? -1.5f : 1.5f;
+            default -> 0;
+        };
+
+        Draw.color();
+        font.setColor(Color.white);
+        font.draw(str, x - l.width/2f, y + hoffset + l.height/2f, textWidth, Align.left, true);
+        font.setUseIntegerPositions(ints);
+        font.getData().setScale(1f);
+        Draw.z(z);
+
+        Pools.free(l);
     }
 
     public static class IndicatorData implements AuxiliaryData {

@@ -68,6 +68,7 @@ public class Settings {
                     i -> MapIndicators.warnEffectFrequency = i);
 
             t.checkPref(Constants.indicateStoppedProcessors, true, b -> MapIndicators.indicateStopped = b);
+            t.checkPref(Constants.showUpdateOrder, false, b -> MapIndicators.showUpdateOrder = b);
 
 
             category(t, "category-vars-screen");
@@ -140,6 +141,7 @@ public class Settings {
         MapIndicators.processorUpdatesPerTick = Core.settings.getInt(Constants.processorUpdatesPerTick, 50);
         MapIndicators.warnEffectFrequency = Core.settings.getInt(Constants.warnEffectFrequency);
         MapIndicators.indicateStopped = Core.settings.getBool(Constants.indicateStoppedProcessors, true);
+        MapIndicators.showUpdateOrder = Core.settings.getBool(Constants.showUpdateOrder, false);
 
         SnapshotManager.maxSnapshots = Core.settings.getInt(Constants.snapshotLimit);
 
