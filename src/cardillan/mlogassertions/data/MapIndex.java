@@ -6,6 +6,7 @@ import arc.struct.ObjectSet;
 import arc.struct.Seq;
 import cardillan.mlogassertions.Constants;
 import cardillan.mlogassertions.MlogDevTools;
+import cardillan.mlogassertions.ui.MapIndicators;
 import mindustry.Vars;
 import mindustry.core.GameState;
 import mindustry.entities.EntityGroup;
@@ -22,6 +23,7 @@ public class MapIndex {
     public static final Seq<MemoryBuild> memories = new Seq<>();
 
     private static OrderedBuildingGroup orderedBuild;
+    private static Building lastBuilding = null;
 
     public static void init() {
         final EntityGroup<Building> originalBuild = Groups.build;
@@ -59,20 +61,31 @@ public class MapIndex {
         });
 
         Events.on(EventType.BlockBuildEndEvent.class, e -> {
-            updateProcessorIndex();
-
             if (e.breaking) {
                 if (e.tile.build instanceof ConstructBlock.ConstructBuild c && c.prevBuild != null) {
                     c.prevBuild.each(b -> {
-                        if (b instanceof MemoryBuild build) {
+                        if (b instanceof LogicBuild build) {
+                            processors.remove(build);
+                        } else if (b instanceof MemoryBuild build) {
                             memories.remove(build);
                         }
                     });
+                } else if (e.tile.build instanceof LogicBuild build) {
+                    processors.remove(build);
                 } else if (e.tile.build instanceof MemoryBuild build) {
                     memories.remove(build);
                 }
+            } else if (e.tile.build instanceof LogicBuild build) {
+                processors.add(build);
             } else if (e.tile.build instanceof MemoryBuild build) {
                 memories.add(build);
+            }
+        });
+
+        Events.run(EventType.Trigger.update, () -> {
+            if (MapIndicators.showUpdateOrder && !Groups.build.isEmpty() && lastBuilding != Groups.build.index(Groups.build.size() - 1)) {
+                updateProcessorIndex();
+                lastBuilding = Groups.build.index(Groups.build.size() - 1);
             }
         });
     }
