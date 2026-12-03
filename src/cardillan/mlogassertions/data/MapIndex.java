@@ -24,6 +24,7 @@ public class MapIndex {
 
     private static OrderedBuildingGroup orderedBuild;
     private static Building lastBuilding = null;
+    private static int lastSize = -1;
 
     public static void init() {
         final EntityGroup<Building> originalBuild = Groups.build;
@@ -83,9 +84,16 @@ public class MapIndex {
         });
 
         Events.run(EventType.Trigger.update, () -> {
-            if (MapIndicators.showUpdateOrder && !Groups.build.isEmpty() && lastBuilding != Groups.build.index(Groups.build.size() - 1)) {
-                updateProcessorIndex();
-                lastBuilding = Groups.build.index(Groups.build.size() - 1);
+            if (!Groups.build.isEmpty() && MapIndicators.showUpdateOrder) {
+                if (Groups.build == orderedBuild) {
+                    if (orderedBuild.processorsUpdated()) updateProcessorIndex();
+                } else if (lastSize != Groups.build.size() || lastBuilding != Groups.build.index(lastSize - 1)) {
+                    updateProcessorIndex();
+                    lastSize = Groups.build.size();
+                    lastBuilding = Groups.build.index(lastSize - 1);
+                }
+            } else {
+                lastSize = -1;
             }
         });
     }

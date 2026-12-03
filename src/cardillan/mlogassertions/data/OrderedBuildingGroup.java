@@ -14,12 +14,14 @@ import mindustry.entities.EntityGroup;
 import mindustry.gen.Building;
 import mindustry.gen.Drawc;
 import mindustry.gen.Entityc;
+import mindustry.world.blocks.logic.LogicBlock;
 
 import java.util.Comparator;
 import java.util.Iterator;
 
 public class OrderedBuildingGroup extends EntityGroup<Building> {
-    private static int lastId = 0;
+    private boolean processorsUpdated = false;
+    private int processors = 0;
 
     private final Seq<Building> array;
     private final Rect viewport = new Rect();
@@ -29,21 +31,15 @@ public class OrderedBuildingGroup extends EntityGroup<Building> {
 
     private Seq<Time.DelayRun> timeRuns = new Seq<>();
 
-    public static int nextId() {
-        if (lastId >= Integer.MAX_VALUE - 2) lastId = 0;
-        return lastId++;
-    }
-
-    /**
-     * Makes sure the next ID counter is higher than this number, so future entities cannot possibly use this ID.
-     */
-    public static void checkNextId(int id) {
-        lastId = Math.max(lastId, id + 1);
-    }
-
     public OrderedBuildingGroup() {
         super(Building.class, false, false);
         array = new Seq<>(true, 32, Building.class);
+    }
+
+    public boolean processorsUpdated() {
+        boolean result = processorsUpdated;
+        processorsUpdated = false;
+        return result;
     }
 
     /**
@@ -183,8 +179,7 @@ public class OrderedBuildingGroup extends EntityGroup<Building> {
 
     public int binarySearch(Building key) {
         int low = 0;
-        int high = array.size - 1;
-
+        int high = processors - 1;
         while (low <= high) {
             int mid = (low + high) >>> 1;
             Building midVal = array.items[mid];
@@ -215,22 +210,23 @@ public class OrderedBuildingGroup extends EntityGroup<Building> {
             return 0;
         }
 
-        // Optimize initial load
-        Building last = array.items[array.size - 1];
-        if (last.tile.y < b.tile.y || last.tile.y == b.tile.y && last.tile.x < b.tile.x) {
+        int idx;
+        if (b instanceof LogicBlock.LogicBuild) {
+            idx = binarySearch(b);
+            array.insert(idx, b);
+            processors++;
+            processorsUpdated = true;
+
+            for (int i = idx + 1; i < array.size; i++) {
+                array.items[i].setIndex__build(i);
+            }
+
+            if (index >= idx) {
+                index++;
+            }
+        } else {
+            idx = this.array.size;
             array.add(b);
-            return array.size - 1;
-        }
-
-        int idx = binarySearch(b);
-        array.insert(idx, b);
-
-        for (int i = idx + 1; i < array.size; i++) {
-            array.items[i].setIndex__build(i);
-        }
-
-        if (index >= idx) {
-            index++;
         }
 
         return idx;
@@ -239,17 +235,25 @@ public class OrderedBuildingGroup extends EntityGroup<Building> {
     public void remove(Building type) {
         if (clearing) return;
         if (type == null) throw new RuntimeException("Cannot remove a null entity!");
-        int idx = array.indexOf(type, true);
-        if (idx != -1) {
-            array.remove(idx);
+        if (!(type instanceof LogicBlock.LogicBuild)) {
+            super.remove(type);
+            return;
+        }
 
-            for (int i = idx; i < array.size; i++) {
-                array.items[i].setIndex__build(i);
-            }
+        for (int idx = 0; idx < processors; idx++) {
+            if (array.items[idx] == type) {
+                array.remove(idx);
+                processors--;
+                processorsUpdated = true;
 
-            //fix iteration index when removing
-            if (index >= idx) {
-                index--;
+                for (int i = idx; i < array.size; i++) {
+                    array.items[i].setIndex__build(i);
+                }
+
+                //fix iteration index when removing
+                if (index >= idx) {
+                    index--;
+                }
             }
         }
     }
@@ -257,23 +261,18 @@ public class OrderedBuildingGroup extends EntityGroup<Building> {
     public void removeIndex(Building type, int idx) {
         if (clearing) return;
         if (type == null) throw new RuntimeException("Cannot remove a null entity!");
-        if (idx != -1 && idx < array.size) {
-            array.remove(idx);
-
-            for (int i = idx; i < array.size; i++) {
-                array.items[i].setIndex__build(i);
-            }
-
-            //fix iteration index when removing
-            if (index >= idx) {
-                index--;
-            }
+        if (!(type instanceof LogicBlock.LogicBuild)) {
+            super.remove(type);
+        } else {
+            // No optimization for processors: we're going to move the entire array anyway
+            remove(type);
         }
     }
 
     public void clear() {
         clearing = true;
 
+        processors = 0;
         array.each(Entityc::remove);
         array.clear();
         Pools.freeAll(timeRuns, true);
