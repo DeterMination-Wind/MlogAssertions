@@ -1,11 +1,16 @@
 package cardillan.mlogassertions.data;
 
+import arc.Core;
 import arc.Events;
 import arc.struct.ObjectSet;
 import arc.struct.Seq;
+import cardillan.mlogassertions.Constants;
 import cardillan.mlogassertions.MlogDevTools;
 import mindustry.Vars;
+import mindustry.core.GameState;
+import mindustry.entities.EntityGroup;
 import mindustry.game.EventType;
+import mindustry.gen.Building;
 import mindustry.gen.Groups;
 import mindustry.world.blocks.ConstructBlock;
 import mindustry.world.blocks.logic.LogicBlock.LogicBuild;
@@ -16,9 +21,26 @@ public class MapIndex {
     public static final Seq<LogicBuild> processors = new Seq<>();
     public static final Seq<MemoryBuild> memories = new Seq<>();
 
-    private static boolean updateProcessors = false;
+    private static OrderedBuildingGroup orderedBuild;
 
     public static void init() {
+        final EntityGroup<Building> originalBuild = Groups.build;
+        if (Core.settings.getBool(Constants.forceNominalOrder, false)) {
+            Groups.build = orderedBuild = new OrderedBuildingGroup();
+        }
+
+        Events.on(EventType.StateChangeEvent.class, e -> {
+            if (e.to == GameState.State.menu) {
+                if (Core.settings.getBool(Constants.forceNominalOrder, false)) {
+                    if (orderedBuild == null) orderedBuild = new OrderedBuildingGroup();
+                    Groups.build = orderedBuild;
+                } else {
+                    Groups.build = originalBuild;
+                }
+                Groups.build.clear();
+            }
+        });
+
         Events.on(EventType.ResetEvent.class, e -> {
             processors.clear();
             memories.clear();
@@ -37,27 +59,20 @@ public class MapIndex {
         });
 
         Events.on(EventType.BlockBuildEndEvent.class, e -> {
+            updateProcessorIndex();
+
             if (e.breaking) {
                 if (e.tile.build instanceof ConstructBlock.ConstructBuild c && c.prevBuild != null) {
                     c.prevBuild.each(b -> {
-                        if (b instanceof LogicBuild) {
-                            updateProcessors = true;
-                        } else if (b instanceof MemoryBuild build) {
+                        if (b instanceof MemoryBuild build) {
                             memories.remove(build);
                         }
                     });
-                    if (updateProcessors) updateProcessorIndex();
-                } else if (e.tile.build instanceof LogicBuild) {
-                    updateProcessorIndex();
                 } else if (e.tile.build instanceof MemoryBuild build) {
                     memories.remove(build);
                 }
-            } else {
-                if (e.tile.build instanceof LogicBuild) {
-                    updateProcessorIndex();
-                } else if (e.tile.build instanceof MemoryBuild build) {
-                    memories.add(build);
-                }
+            } else if (e.tile.build instanceof MemoryBuild build) {
+                memories.add(build);
             }
         });
     }
@@ -67,6 +82,5 @@ public class MapIndex {
         Groups.build.each(b -> {
             if (b instanceof LogicBuild processor) processors.add(processor);
         });
-        updateProcessors = false;
     }
 }

@@ -109,7 +109,17 @@ Snapshots can be completely deactivated in settings by setting the maximum numbe
 
 It is possible to activate creating a snapshot when a breakpoint is hit or an assertion fails.
 
-## Silent parse error detection
+# Subframe support
+
+Some kinds of schematics, e.g. subframe logic, may depend on the update order of processors on the map. To assist with developing this kind of logic, the mod can draw the update order index over all processors on the map. Additionally, it may also enforce the default update ordering (i.e., the update ordering derived from processor positions on the map) during map updates. Both of these options need to be activated in settings. Activating or deactivating the enforcement of default update ordering requires to reload the map.
+
+> [!WARNING]
+> Enforcing default update ordering changes the core behavior of the game. There's a possibility the performance or stability of the game will be negatively affected.
+
+> [!CAUTION]
+> It is suspected the default update ordering enforcement may be incompatible with multiplayer/networked games. Turn off the enforcement of default update ordering before starting or joining such a game.
+
+# Silent parse error detection
 
 Mindustry is typically quite resilient when parsing mlog code and turns most unparseable lines to invalid statements. However, some errors in the mlog code are not recoverable and when Mindustry encounters them after importing the code from clipboard, it displays a very brief error message and leaves the processor empty.
 
@@ -307,7 +317,6 @@ The Settings screen is divided into several sections.
 * **Processor updates per tick**: to indicate the stopped and waiting processors, the mod needs to inspect the state of all processors on the map periodically. At most the given number of processors gets inspected in each tick. If there are a lot of processors on the map and the performance suffers, reducing this value may help.
 * **Visual warning**: governs the use of visual effects on the map itself to draw attention to stopped or failed processors. Effects can be turned off completely, performed just once when the processor is stopped or failed, or performed periodically with a given interval.
 * **Indicate stopped processors**: when a stopped processor is detected on the map, a message will be displayed, similar to the one shown when an assertion fails.
-* **Display processor update order**: draws each processor's update index on the map. Useful then developing schematics that depend on exact processor update order (such as subframe).
 
 ## Vars/Memory/Properties screen
 
@@ -339,6 +348,11 @@ The Settings screen is divided into several sections.
 * **Snapshot limit**: the maximum number of snapshots kept **per block**. Setting this value to 0 deactivates snapshots entirely and removes snapshot-related features from the UI.
 * **Take a snapshot on a breakpoint**: when enabled, a connected snapshot will be automatically created when a breakpoint is triggered.
 * **Take a snapshot on a failed assertion**: when enabled, an isolated snapshot will be automatically created when an assertion fails.
+
+## Subframe
+
+* **Display processor update order**: draws each processor's update index on the map. Useful then developing schematics that depend on exact processor update order.
+* **Enforce default processor update order**: ensures the processor update order corresponds tyo the map positions at all times. Requires a map reload for the change to take an effect. **Warning: avoid in networked games!**
 
 ## Silent parse errors
 

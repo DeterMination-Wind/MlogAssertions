@@ -68,7 +68,6 @@ public class Settings {
                     i -> MapIndicators.warnEffectFrequency = i);
 
             t.checkPref(Constants.indicateStoppedProcessors, true, b -> MapIndicators.indicateStopped = b);
-            t.checkPref(Constants.showUpdateOrder, false, b -> MapIndicators.showUpdateOrder = b);
 
 
             category(t, "category-vars-screen");
@@ -121,6 +120,12 @@ public class Settings {
 
             t.checkPref(Constants.snapshotOnBreakpoint, false);
             t.checkPref(Constants.snapshotOnAssertion, false);
+
+
+            category(t, "category-subframe");
+            t.checkPref(Constants.showUpdateOrder, false, b -> MapIndicators.showUpdateOrder = b);
+            t.checkPref(Constants.forceNominalOrder, false);
+
 
             category(t, "category-parse-errors");
             final String[] parseErrors = bundle(Constants.parseErrorTexts).split(";");
