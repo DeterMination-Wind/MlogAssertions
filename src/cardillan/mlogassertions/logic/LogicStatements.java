@@ -1,9 +1,12 @@
 package cardillan.mlogassertions.logic;
 
+import arc.Core;
 import arc.func.Cons;
 import arc.func.Func;
 import arc.func.Prov;
 import arc.graphics.Color;
+import arc.scene.ui.TextField;
+import arc.scene.ui.layout.Cell;
 import arc.scene.ui.layout.Scl;
 import arc.scene.ui.layout.Table;
 import arc.util.Log;
@@ -61,6 +64,15 @@ public class LogicStatements {
 
         public static String bundle(@NonNls String key) {
             return LStatement.bundle(key);
+        }
+
+        protected Cell<TextField> fields(Table table, @NonNls String key, @NonNls String fallback, String value, Cons<String> setter) {
+            Table sub = new Table();
+            sub.setColor(table.color);
+            table.add(sub);
+            String text = logicLocalization() ? Core.bundle.get(key, fallback) : fallback;
+            sub.add(text).padLeft(10).self(this::param);
+            return field(sub, value, setter).width(180f).padRight(10).left();
         }
 
         public AbstractAssertStatement() {
@@ -277,7 +289,7 @@ public class LogicStatements {
             field(table, value, str -> value = str);
             select(table, "is", AssertionType.all, type, o -> type = o, 2, 110f);
             if (type == AssertionType.multiple) {
-                fields(table, s("of"), false, multiple, str -> multiple = str);
+                fields(table, s("mlogdevtools.token.multipleof"), s("of"), multiple, str -> multiple = str);
             }
             fields(table, s("where"), false, min, str -> min = str);
             select(table, "", ops, opMin, o -> opMin = o, 2, 64f);
